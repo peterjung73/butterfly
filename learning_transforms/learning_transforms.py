@@ -209,6 +209,7 @@ def default_config():
     cuda = torch.cuda.is_available()  # Whether to use GPU
     nthreads = 1  # Number of CPU threads per job
     smoke_test = False  # Finish quickly for testing
+    b = {}  # Extra keyword arguments for the Butterfly model
 
 
 
@@ -259,9 +260,9 @@ def run(model, target, size, result_dir, nmaxepochs, nthreads, cuda, b):
     try:
         with open('../config/redis_address', 'r') as f:
             address = f.read().strip()
-            ray.init(redis_address=address)
+            ray.init(address=address, include_dashboard=False)
     except:
-        ray.init()
+        ray.init(include_dashboard=False)
     ahb = AsyncHyperBandScheduler(reward_attr='negative_loss', max_t=nmaxepochs)
     trials = run(experiment, scheduler=ahb, raise_on_failed_trial=False, queue_trials=True, early_stop_all_trials=True)
     trials = [trial for trial in trials if trial.last_result is not None]

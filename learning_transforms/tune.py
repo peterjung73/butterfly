@@ -16,7 +16,10 @@ from ray.tune.error import TuneError
 from ray.tune.experiment import convert_to_experiment_list, Experiment
 from ray.tune.suggest import BasicVariantGenerator
 from ray.tune.trial import Trial, Checkpoint, DEBUG_PRINT_INTERVAL
-from ray.tune.log_sync import wait_for_log_sync
+try:
+    from ray.tune.log_sync import wait_for_log_sync
+except ModuleNotFoundError:
+    from ray.tune.syncer import wait_for_sync as wait_for_log_sync
 from ray.tune.trial_runner import TrialRunner
 from ray.tune.schedulers import (HyperBandScheduler, AsyncHyperBandScheduler,
                                  FIFOScheduler, MedianStoppingRule)
@@ -336,4 +339,3 @@ def run_experiments(experiments,
             raise_on_failed_trial=raise_on_failed_trial,
             early_stop_all_trials=early_stop_all_trials)
     return trials
-
